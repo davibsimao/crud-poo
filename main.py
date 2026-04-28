@@ -1,31 +1,30 @@
 from sistema.sistema import Cliente
 from utils import funcoes
 
-clientes = []
 while True:
-    funcoes.menu()  #MENU DE OPÇOES
+    funcoes.menu()  
 
     opc = int(input('Qual opção você deseja? '))
 
-    if opc == 1: # CADASTRAR
-        funcoes.cadastrar(clientes)
+    if opc == 1: 
+        funcoes.cadastrar()
 
     elif opc == 2:
-        funcoes.listar_clientes(clientes)
+        funcoes.mostrar_clientes()
     
     elif opc == 3:
-        funcoes.buscar_email(clientes)
+        funcoes.buscar_email()
     
     elif opc == 4:
-        funcoes.atualizar_dados(clientes)
+        funcoes.atualizar_dados()
     
     elif opc == 5:
-        funcoes.remover_cliente(clientes)
+        funcoes.remover_dados()
 
     elif opc == 6:
         print('ENCERRANDO... VOLTE SEMPRE')
         break
-    
+
     else:
         print('OPÇÃO INVÁLIDA')
 

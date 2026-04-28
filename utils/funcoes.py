@@ -11,7 +11,7 @@ def menu():
 [ 5 ] Remover cliente
 [ 6 ] Sair do programa''')
 
-def cadastrar(clientes):
+def cadastrar():
     print('-'*30)
     print(f'{"NOVO CADASTRO".center(30)}')
     nome = input('Nome: ')
@@ -19,93 +19,116 @@ def cadastrar(clientes):
     email = input('Email: ').strip().lower()
 
     ja_existe = False
-    for cliente in clientes:
-        if cliente.email.lower() == email:
-            print('ERRO: Essa pessoa já está cadastrada!')
-            sleep(1)
-            ja_existe = True
-            break
+
+    from banco.conexao import cursor
+
+    comando = "SELECT * FROM cliente WHERE email = %s"
+    cursor.execute(comando, (email,))
+    resultado = cursor.fetchone()
+
+    if resultado:
+        print('ERRO: Essa pessoa já está cadastrada!')
+        sleep(1)
+        ja_existe = True
 
     if not ja_existe:
-        novo_cliente = Cliente(nome, idade, email)
-        clientes.append(novo_cliente)
+        
+        from banco.conexao import inserir_cliente
+        inserir_cliente(nome, idade, email)
+
         print('Novo cliente adicionado com sucesso!')
         sleep(1)
 
-def listar_clientes(clientes):
+def mostrar_clientes():
+    from banco.conexao import listar_clientes
+
+    clientes = listar_clientes()
     if not clientes:
         print('Lista vazia, Não há clientes para listar.')
     else:
         print('-'*60)
         print(f'{"LISTA DE CLIENTES".center(60)}')
         for cliente in clientes:
-            print(f'Cliente: {cliente.nome} | Idade: {cliente.idade} | Email: {cliente.email}')
+            nome, idade, email = cliente
+            print(f'Cliente: {nome} | Idade: {idade} | Email: {email}')       
         print('-'*60)
 
-def buscar_email(clientes):
+def buscar_email():
+    from banco.conexao import buscar_cliente
+
+
     print('-'*30)
     print(f'{"BUSCANDO CLIENTE".center(30)}')
     print('-'*30)
     email = input('Email do cliente: ').strip().lower()
 
-    encontrado = False
+    resultado = buscar_cliente(email)
 
-    for cliente in clientes:
-        if cliente.email.lower() == email:
-            print(f'''Cliente encontrado:
-nome: {cliente.nome} | idade: {cliente.idade}''')
-            encontrado = True
-            break
+    if resultado:
+        nome, idade, email = resultado
+        print(f'Cliente encontrado: {nome} | {idade} | {email}')
+    else:
+        print('Cliente não encontrado!')
 
-    if not encontrado:
-        print('Cliente não cadastrado!')
 
-def atualizar_dados(clientes):
+def atualizar_dados():
+    from banco.conexao import atualizar_cliente, buscar_cliente
+
     print('-'*50)
     print(f'{"ATUALIZANDO DADOS".center(50)}')
     print('-'*50)
-    email_alt = input('Email que deseja alterar os dados: ').strip().lower()
 
-    encontrado = False
+    email_antigo = input('Email do cliente que deseja alterar os dados: ').strip().lower()
 
-    for cliente in clientes:
-        if cliente.email.lower() == email_alt:
-            nome = input('Novo nome: ')
-            idade = int(input('Nova idade: '))
-            novo_email = input('Novo email: ').strip().lower()
+    busca = buscar_cliente(email_antigo)
 
-            for c in clientes:
-                if c.email.lower() == novo_email and c != cliente:
-                    print('ERRO: Esse email já está em uso!')
-                    return
+    if busca:
+        print('Cliente encontrado!')
 
-            cliente.nome = nome
-            cliente.idade = idade
-            cliente.email = novo_email
+        novo_nome = input('NOVO NOME: ')
+        nova_idade = int(input('NOVA IDADE: '))
+        novo_email = input('NOVO EMAIL: ').strip().lower()
 
-            print('Dados do cliente atualizado com sucesso!')
-            sleep(1)
-            encontrado = True
-            break 
+        if novo_email != email_antigo:
+            email_existe = buscar_cliente(novo_email)
 
-    if not encontrado:
-        print('Cliente não encontrado com esse email!')
+            if email_existe:
+                print('ERRO: Esse email já está em uso!')
+                return
 
-def remover_cliente(clientes):
+        atualizado = atualizar_cliente(novo_nome, nova_idade, novo_email, email_antigo)
+
+        if atualizado:
+            print('Cliente atualizado com sucesso!')
+        else:
+            print('Erro ao atualizar cliente!')
+
+    else:
+        print('USUARIO NÃO ENCONTRADO.')
+
+
+def remover_dados():
+    from banco.conexao import buscar_cliente, remover_cliente, listar_clientes
+
+    clientes = listar_clientes()
+
     if not clientes:
         print('Não há clientes para remover')
-    else:
-        email = input('Email da pessoa que deseja remover: ').strip().lower()
+        return
+    
+    email_digitado = input('Email da pessoa que deseja remover: ').strip().lower()
 
-        cliente_remover = None
+    busca = buscar_cliente(email_digitado)
 
-        for cliente in clientes:
-            if cliente.email.lower() == email:
-                cliente_remover = cliente
-                break
+    if busca:
+        nome, idade, email = busca
 
-        if cliente_remover:
-            clientes.remove(cliente_remover)
-            print('Cliente removido com sucesso!')
+        removido = remover_cliente(email_digitado)
+
+        if removido:
+            print(f'Cliente: {nome}, Idade: {idade}, Email: {email}\nRemovido com sucesso!')
         else:
-            print('Não encontrado na lista de cadastros!')
+            print('Erro ao remover cliente!')
+    
+    else:
+        print('Não encontrado na lista de cadastros!')
