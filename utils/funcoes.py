@@ -14,31 +14,58 @@ def menu():
 def cadastrar():
     print('-'*30)
     print(f'{"NOVO CADASTRO".center(30)}')
-    nome = input('Nome: ')
-    idade = int(input('Idade: '))
-    email = input('Email: ').strip().lower()
 
-    ja_existe = False
+    nome = str(input('Nome: ')).strip()
 
-    from banco.conexao import cursor
+    if nome == '':
+        print('ERRO: Digite um nome válido.')
+        return
+    
+    idade = input('Idade: ').strip()
 
-    comando = "SELECT * FROM cliente WHERE email = %s"
-    cursor.execute(comando, (email,))
-    resultado = cursor.fetchone()
+    if not idade.isdigit():
+        print('ERRO: A idade deve ser um número.')
+        return
+    
+    idade = int(idade)
 
-    if resultado:
-        print('ERRO: Essa pessoa já está cadastrada!')
-        sleep(1)
-        ja_existe = True
+    if idade <= 0 or idade > 110:
+        print('ERRO: Digite uma idade válida.')
+        return
 
-    if not ja_existe:
-        
-        from banco.conexao import inserir_cliente
-        inserir_cliente(nome, idade, email)
+    email = str(input('Email: ')).strip().lower()
 
-        print('Novo cliente adicionado com sucesso!')
-        sleep(1)
+    if email == '':
+        print('ERRO: digite um email válido.')
+        return
 
+    if '@' not in email or '.' not in email:
+        print('ERRO: digite um email válido.')
+        return
+
+    try:
+        from banco.conexao import cursor
+        comando = "SELECT * FROM cliente WHERE email = %s"
+        cursor.execute(comando, (email,))
+        resultado = cursor.fetchone()
+
+        if resultado:
+            print('ERRO: Essa pessoa já está cadastrada!')
+            sleep(1)
+        else:
+            from banco.conexao import inserir_cliente
+
+            inserir_cliente(nome, idade, email)
+
+            print('Novo cliente adicionado com sucesso!')
+            sleep(1)
+    
+    except Exception as e:
+        print('ERRO: Não foi possivel acessar o banco de dados.')
+        print(e)
+
+
+   
 def mostrar_clientes():
     from banco.conexao import listar_clientes
 
@@ -60,10 +87,25 @@ def buscar_email():
     print('-'*30)
     print(f'{"BUSCANDO CLIENTE".center(30)}')
     print('-'*30)
-    email = input('Email do cliente: ').strip().lower()
+    try:
+        email = input('Email do cliente: ').strip().lower()
 
-    resultado = buscar_cliente(email)
+    except (KeyboardInterrupt):
+        print('\nO usuário não quis informar os dados.')
+        return
 
+    except Exception:
+        print('ERRO AO INFORMAR OS DADOS.')
+        return
+    
+    try:
+        resultado = buscar_cliente(email)
+    
+    except Exception as e:
+        print('ERRO: Não foi possivel acessar o banco de dados.')
+        print(e)
+        return
+    
     if resultado:
         nome, idade, email = resultado
         print(f'Cliente encontrado: {nome} | {idade} | {email}')
@@ -78,57 +120,123 @@ def atualizar_dados():
     print(f'{"ATUALIZANDO DADOS".center(50)}')
     print('-'*50)
 
-    email_antigo = input('Email do cliente que deseja alterar os dados: ').strip().lower()
+    try:
+        email_antigo = input('Email do cliente que deseja alterar os dados: ').strip().lower()
+    except KeyboardInterrupt:
+        print('\nO usuário não quis informar os dados.')
+        return
+    except Exception:
+        print('ERRO AO INFORMAR OS DADOS.')
+        return
 
-    busca = buscar_cliente(email_antigo)
+    try:
+        busca = buscar_cliente(email_antigo)
+    except Exception as e:
+        print('ERRO: Não foi possivel acessar o banco de dados.')
+        print(e)
+        return
 
-    if busca:
-        print('Cliente encontrado!')
-
-        novo_nome = input('NOVO NOME: ')
-        nova_idade = int(input('NOVA IDADE: '))
-        novo_email = input('NOVO EMAIL: ').strip().lower()
-
-        if novo_email != email_antigo:
-            email_existe = buscar_cliente(novo_email)
-
-            if email_existe:
-                print('ERRO: Esse email já está em uso!')
-                return
-
-        atualizado = atualizar_cliente(novo_nome, nova_idade, novo_email, email_antigo)
-
-        if atualizado:
-            print('Cliente atualizado com sucesso!')
-        else:
-            print('Erro ao atualizar cliente!')
-
-    else:
+    if not busca:
         print('USUARIO NÃO ENCONTRADO.')
+        return
 
+    print('Cliente encontrado!')
+
+    novo_nome = input('NOVO NOME: ').strip()
+    if novo_nome == '':
+        print('ERRO: digite um nome válido.')
+        return
+
+    nova_idade = input('NOVA IDADE: ').strip()
+    if not nova_idade.isdigit():
+        print('ERRO: Digite uma idade válida.')
+        return
+
+    nova_idade = int(nova_idade)
+    if nova_idade <= 0 or nova_idade > 110:
+        print('ERRO: Digite uma idade válida.')
+        return
+
+    novo_email = input('NOVO EMAIL: ').strip().lower()
+    if novo_email == '':
+        print('ERRO: digite um email válido.')
+        return
+
+    if '@' not in novo_email or '.' not in novo_email:
+        print('ERRO: digite um email válido.')
+        return
+
+    if novo_email != email_antigo:
+        try:
+            email_existe = buscar_cliente(novo_email)
+        except Exception as e:
+            print('ERRO: Não foi possivel acessar o banco de dados.')
+            print(e)
+            return
+
+        if email_existe:
+            print('ERRO: Esse email já está em uso!')
+            return
+
+    try:
+        atualizado = atualizar_cliente(novo_nome, nova_idade, novo_email, email_antigo)
+    except Exception as e:
+        print('ERRO: Não foi possivel acessar o banco de dados.')
+        print(e)
+        return
+
+    if atualizado:
+        print('Cliente atualizado com sucesso!')
+    else:
+        print('Erro ao atualizar cliente!')
 
 def remover_dados():
-    from banco.conexao import buscar_cliente, remover_cliente, listar_clientes
+    from banco.conexao import buscar_cliente, remover_cliente
 
-    clientes = listar_clientes()
+    while True:
+        email_digitado = input('Email da pessoa que deseja remover: ').strip().lower()
 
-    if not clientes:
-        print('Não há clientes para remover')
-        return
-    
-    email_digitado = input('Email da pessoa que deseja remover: ').strip().lower()
+        if email_digitado == '':
+            print('ERRO: digite um email válido.')
+            continue
 
-    busca = buscar_cliente(email_digitado)
+        if '@' not in email_digitado or '.' not in email_digitado:
+            print('ERRO: digite um email válido.')
+            continue
 
-    if busca:
+        try:
+            busca = buscar_cliente(email_digitado)
+        except Exception as e:
+            print('ERRO: Não foi possivel acessar o banco de dados.')
+            print(e)
+            return
+
+        if not busca:
+            print('Não encontrado na lista de cadastros!')
+            continue
+
         nome, idade, email = busca
+        print(f'Cliente encontrado: {nome} | {idade} | {email}')
 
+        continuar = input('Tem certeza que deseja remover? [S/N] ').strip().lower()
+
+        while continuar not in 'sn':
+            continuar = input('Tem certeza que deseja remover? [S/N] ').strip().lower()
+
+        if continuar == 'n':
+            return
+
+        if continuar == 's':
+            break
+
+    try:
         removido = remover_cliente(email_digitado)
+    except Exception as e:
+        print('ERRO: Não foi possivel acessar o banco de dados.')
+        print(e)
+        return
 
-        if removido:
-            print(f'Cliente: {nome}, Idade: {idade}, Email: {email}\nRemovido com sucesso!')
-        else:
-            print('Erro ao remover cliente!')
-    
+    if removido:
+        print(f'Cliente: {nome}, Idade: {idade}, Email: {email}\nRemovido com sucesso!')
     else:
-        print('Não encontrado na lista de cadastros!')
+        print('Erro ao remover cliente!')

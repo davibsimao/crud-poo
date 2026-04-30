@@ -1,97 +1,110 @@
 # 🧾 Sistema de Gerenciamento de Clientes (Python + MySQL)
 
-Projeto desenvolvido em Python com integração ao banco de dados MySQL para gerenciamento de clientes via terminal.
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Concluído-brightgreen?style=for-the-badge)
+
+Projeto desenvolvido em Python com POO, utilizando MySQL para armazenar e gerenciar dados de clientes pelo terminal.
 
 ---
 
 ## 📌 Descrição
 
-Este sistema permite cadastrar, listar, buscar, atualizar e remover clientes utilizando Python e SQL.
+O sistema permite realizar operações de CRUD: criar, listar, buscar, atualizar e remover clientes.
 
-O projeto foi criado com foco em praticar a integração entre aplicação e banco de dados, simulando um sistema real de CRUD.
+Também conta com validações de nome, idade e email, além de integração com banco de dados MySQL.
+
 
 ---
 
-## ⚙️ Funcionalidades
+## 🚀 Funcionalidades
 
-* ➕ Cadastro de clientes no banco de dados
-* 📋 Listagem completa de clientes
-* 🔍 Busca de cliente por email
-* ✏️ Atualização de dados (nome, idade e email)
-* ❌ Remoção de clientes
-* 🔒 Validação para evitar emails duplicados
+- Cadastrar novos clientes
+- Listar clientes cadastrados
+- Buscar cliente por email
+- Atualizar dados de um cliente
+- Remover cliente do banco de dados
+- Validação de nome, idade e email
+- Integração com banco de dados MySQL
 
 ---
 
 ## 🛠️ Tecnologias utilizadas
 
-* Python
-* MySQL
-* SQL (SELECT, INSERT, UPDATE, DELETE)
-* Biblioteca `mysql.connector`
+- Python
+- MySQL
+- mysql-connector-python
+- Programação Orientada a Objetos
+- Git e GitHub
 
 ---
 
 ## 📁 Estrutura do projeto
 
 ```text
-main.py
-
-banco/
-    conexao.py
-
-utils/
-    funcoes.py
-
-sistema/
-    sistema.py
+CRUDpoo/
+├── main.py
+├── banco/
+│   └── conexao.py
+├── sistema/
+│   └── sistema.py
+└── utils/
+    └── funcoes.py
 ```
 
 ---
 
-## ▶️ Como executar o projeto
+## 🧱 Banco de dados
 
-### 1. Clonar o repositório
-
-```bash
-git clone <url-do-repositorio>
-```
-
----
-
-### 2. Configurar o banco de dados MySQL
-
-Crie o banco:
+Antes de executar o projeto, crie o banco de dados e a tabela no MySQL:
 
 ```sql
 CREATE DATABASE cadastro_clientes;
-```
 
-Crie a tabela:
+USE cadastro_clientes;
 
-```sql
 CREATE TABLE cliente (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100),
-    idade INT,
-    email VARCHAR(100) UNIQUE
+    nome VARCHAR(100) NOT NULL,
+    idade INT NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE
 );
 ```
 
+Depois, configure a conexão no arquivo `banco/conexao.py` com os dados do seu MySQL:
+
+```python
+conexao = mysql.connector.connect(
+    host='localhost',
+    user='root',
+    password='sua_senha',
+    database='cadastro_clientes'
+)
+```
+
 ---
 
-### 3. Configurar conexão
+## ▶️ Como executar
 
-No arquivo `banco/conexao.py`, ajuste:
+1. Clone o repositório:
 
-* host
-* user
-* password
-* database
+```bash
+git clone https://github.com/davibsimao/CRUDpoo.git
+```
 
----
+2. Acesse a pasta do projeto:
 
-### 4. Executar o sistema
+```bash
+cd CRUDpoo
+```
+
+3. Instale a dependência necessária:
+
+```bash
+pip install mysql-connector-python
+```
+
+4. Execute o projeto:
 
 ```bash
 python main.py
@@ -99,36 +112,29 @@ python main.py
 
 ---
 
-## 🧠 Conceitos aplicados
+## 💻 Menu do sistema
 
-Durante o desenvolvimento, foram utilizados:
+Ao executar o programa, o usuário pode escolher entre as opções:
 
-* Integração entre Python e MySQL
-* Execução de comandos SQL via `cursor.execute()`
-* Uso de parâmetros (`%s`) para evitar problemas em queries
-* Operações CRUD completas
-* Validação de dados (email duplicado)
-* Uso de `cursor.rowcount` para verificar sucesso de operações
-* Organização do projeto em módulos
+```text
+[ 1 ] Criar cliente
+[ 2 ] Listar clientes
+[ 3 ] Buscar por email
+[ 4 ] Atualizar dados
+[ 5 ] Remover cliente
+[ 6 ] Sair do programa
+```
 
 ---
 
-## 🚧 Melhorias futuras
+## 📌 Sobre o projeto
 
-* Implementar tratamento de erros com `try/except`
-* Melhorar organização em camadas (separação mais clara de responsabilidades)
-* Criar interface gráfica ou API
-* Adicionar logs de operações
-* Melhorar validações de entrada
+Esse projeto foi criado com o objetivo de praticar Python, Programação Orientada a Objetos, organização de código em módulos e integração com banco de dados MySQL.
+
+Ele simula um sistema simples de cadastro de clientes, aplicando operações básicas de persistência de dados em um banco relacional.
 
 ---
 
 ## 👨‍💻 Autor
 
-Desenvolvido por Davi Brito como parte dos estudos em Python e SQL.
-
----
-
-## 📈 Status do projeto
-
-🚀 Em desenvolvimento — melhorias contínuas sendo aplicadas conforme evolução nos estudos.
+Desenvolvido por Davi Simão.

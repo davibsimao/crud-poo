@@ -3,8 +3,15 @@ from utils import funcoes
 
 while True:
     funcoes.menu()  
-
-    opc = int(input('Qual opção você deseja? '))
+    try:
+        opc = int(input('Qual opção você deseja? '))
+    except (ValueError):
+        print('ERRO: Opção inválida.')
+        continue
+    
+    except(KeyboardInterrupt):
+        print('Encerrando por solicitação do usuário...')
+        break
 
     if opc == 1: 
         funcoes.cadastrar()
@@ -26,6 +33,6 @@ while True:
         break
 
     else:
-        print('OPÇÃO INVÁLIDA')
+        print('ERRO: Opção inválida')
 
  
